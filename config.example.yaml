@@ -1,0 +1,46 @@
+# ==============================================================================
+# Outlook PDF Watcher - Configuration Template
+# Sao chép tệp này thành 'config.yaml' và điền thông tin thực tế trước khi chạy.
+# LƯU Ý: Mật khẩu KHÔNG lưu ở đây. Dùng lệnh 'python scripts/setup_credentials.py'
+# để lưu mật khẩu an toàn vào Windows Credential Manager.
+# ==============================================================================
+
+email:
+  protocol: "imap"
+  host: "imap.example.com"          # Địa chỉ máy chủ IMAP do IT cung cấp
+  port: 993                         # 993 (SSL/TLS) hoặc 143 (STARTTLS)
+  use_ssl: true
+  username: "user@company.com"      # Tài khoản email công ty
+  folder: "INBOX"                   # Mailbox cần theo dõi (mặc định INBOX)
+  timeout_seconds: 30               # Thời gian chờ phản hồi mạng tối đa
+
+storage:
+  root: "D:/CustomerPDF"            # Thư mục gốc lưu trữ PDF khách hàng
+  date_format: "%d%m%Y"             # Định dạng ngày thư mục (ví dụ 16102026)
+  timezone: "Asia/Ho_Chi_Minh"      # Múi giờ chuẩn hóa ngày nhận email
+  conflict_policy: "suffix"         # "suffix" (thêm _2, _3 nếu trùng tên) hoặc "skip"
+
+database:
+  path: "data/watcher_state.db"     # Đường dẫn tệp SQLite lưu trạng thái xử lý
+
+monitor:
+  poll_interval_seconds: 30         # Chu kỳ kiểm tra hòm thư (giây)
+  startup_mode: "backfill"          # "backfill" (quét bù N ngày trước) hoặc "latest"
+  backfill_days: 7                  # Số ngày quét bù khi khởi động lần đầu
+  notify_on_saved: true             # Bật thông báo Windows Toast khi lưu file thành công
+  notify_on_error: true             # Bật thông báo Windows Toast khi có lỗi nghiêm trọng
+
+customers:
+  - id: "customer_a"
+    name: "PDF_Khach_A"             # Tên thư mục con của khách hàng A
+    senders:
+      - "customerA@example.com"
+      - "orders@customerA.com"
+    enabled: true
+
+  - id: "customer_b"
+    name: "PDF_Khach_B"             # Tên thư mục con của khách hàng B
+    senders:
+      - "customerB@example.com"
+      - "documents@example.com"
+    enabled: true

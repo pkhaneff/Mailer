@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "outlook-pdf-watcher"
+version = "0.1.0"
+description = "Automated Outlook IMAP PDF attachment watcher and organizer for Windows"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "KHANGVLP Team"}
+]
+dependencies = [
+    "imapclient>=3.0.1",
+    "pyyaml>=6.0.1",
+    "keyring>=24.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.1.1",
+    "pytest-cov>=5.0.0",
+]
+notification = [
+    "win10toast>=0.9; sys_platform == 'win32'",
+]
+
+[project.scripts]
+outlook-pdf-watcher = "outlook_pdf_watcher.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers"
+testpaths = ["tests"]
+pythonpath = ["src"]
