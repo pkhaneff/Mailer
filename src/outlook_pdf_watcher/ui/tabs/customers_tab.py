@@ -7,10 +7,8 @@ from typing import Optional
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QAbstractItemView,
-    QGroupBox,
     QHBoxLayout,
     QHeaderView,
-    QLabel,
     QMessageBox,
     QPushButton,
     QTableWidget,
@@ -36,16 +34,6 @@ class CustomersTab(QWidget):
     def _init_ui(self) -> None:
         layout = QVBoxLayout(self)
         layout.setSpacing(12)
-
-        # Header description
-        info_label = QLabel(
-            "👥 <b>Danh sách khách hàng theo dõi:</b> "
-            "Mỗi khách hàng được gán một hoặc nhiều địa chỉ email. Khi có email chứa file PDF từ các địa chỉ này, "
-            "hệ thống sẽ tự động tải và lưu vào thư mục tương ứng."
-        )
-        info_label.setStyleSheet("color: #cccccc;")
-        info_label.setWordWrap(True)
-        layout.addWidget(info_label)
 
         # Customers Table
         self.table = QTableWidget(0, 4)

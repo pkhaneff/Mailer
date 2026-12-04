@@ -63,3 +63,47 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+# Local virtual environments and preserved environment backups
+/mailer/
+/mailer.*-backup-*/
+
+# Private project workspace; only product illustrations are public
+/docs/*
+!/docs/images/
+/docs/images/*
+!/docs/images/*.svg
+!/docs/images/*.png
+!/docs/images/*.webp
+
+# Working documents are private by default; README is public
+*.md
+!/README.md
+*.txt
+!requirements.txt
+!requirements-*.txt
+*.doc
+*.docx
+*.odt
+*.rtf
+*.csv
+*.xlsx
+*.pptx
+*.pdf
+
+# Credentials and private configuration backups
+*.pem
+*.key
+*.p12
+*.pfx
+*.credentials.json
+client_secret*.json
+token*.json
+config.local.*
+config.*-backup-*
+
+# SQLite sidecars and temporary output
+*.db-wal
+*.db-shm
+*.db-journal
+*.log

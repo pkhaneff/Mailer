@@ -1,0 +1,12 @@
+include README.md LICENSE config.example.yaml
+recursive-include src *.py *.svg
+recursive-include scripts *.py
+prune docs
+prune mailer
+prune data
+prune logs
+prune CustomerPDF
+exclude config.yaml
+exclude .env
+exclude .env.*
+global-exclude *.db *.sqlite *.sqlite3 *.pem *.key *.p12 *.pfx

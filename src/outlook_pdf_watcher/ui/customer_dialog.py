@@ -13,7 +13,6 @@ from PyQt6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QMessageBox,
     QTextEdit,
@@ -62,21 +61,12 @@ class CustomerDialog(QDialog):
             self.name_input.setText(self.customer.name)
         form.addRow("<b>Tên thư mục lưu:</b>", self.name_input)
 
-        # Hint for folder name
-        name_hint = QLabel("💡 Tên này dùng để tạo thư mục lưu riêng cho khách hàng trên ổ đĩa.")
-        name_hint.setStyleSheet("color: #888888; font-size: 11px;")
-        form.addRow("", name_hint)
-
         # Senders
         self.senders_input = QTextEdit()
-        self.senders_input.setPlaceholderText("Nhập một hoặc nhiều email, mỗi email trên một dòng:\nví dụ:\nketoan@khachhang.com\ndonhang@khachhang.com")
+        self.senders_input.setPlaceholderText("Nhập một hoặc nhiều email, mỗi email trên một dòng:\nví dụ: ketoan@khachhang.com")
         if self.customer:
             self.senders_input.setPlainText("\n".join(self.customer.senders))
         form.addRow("<b>Email người gửi:</b>", self.senders_input)
-
-        senders_hint = QLabel("💡 Mỗi khi email từ các địa chỉ này gửi đến có kèm file PDF, ứng dụng sẽ tự động trích xuất.")
-        senders_hint.setStyleSheet("color: #888888; font-size: 11px;")
-        form.addRow("", senders_hint)
 
         # Enabled Checkbox
         self.enabled_check = QCheckBox("Kích hoạt theo dõi khách hàng này")

@@ -5,6 +5,7 @@ Connects configuration management, background scanning workers, system tray, and
 
 import logging
 from pathlib import Path
+import sys
 from typing import Optional
 
 from PyQt6.QtCore import Qt, QTimer
@@ -16,8 +17,8 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QStatusBar,
-    QStyle,
     QSystemTrayIcon,
+    QTabBar,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -36,6 +37,7 @@ from outlook_pdf_watcher.ui.tabs.mail_tab import MailConfigTab
 from outlook_pdf_watcher.ui.tabs.monitor_tab import MonitorConfigTab
 from outlook_pdf_watcher.ui.tabs.storage_tab import StorageConfigTab
 from outlook_pdf_watcher.ui.worker import ScannerWorker
+from outlook_pdf_watcher.ui.theme import ACCENT, MUTED, logo_icon
 
 logger = logging.getLogger("outlook_pdf_watcher.ui.main")
 
@@ -50,7 +52,8 @@ class MainWindow(QMainWindow):
         self.worker: Optional[ScannerWorker] = None
         self._is_closing = False
 
-        self.setWindowTitle("Outlook PDF Watcher — Quản lý & Giám sát hóa đơn PDF")
+        self.setWindowTitle("MailLingerK — Quản lý & Giám sát hóa đơn PDF")
+        self.setWindowIcon(logo_icon())
         self.resize(1000, 720)
         self.setMinimumSize(850, 600)
 
@@ -71,10 +74,30 @@ class MainWindow(QMainWindow):
 
     def _init_ui(self) -> None:
         central_widget = QWidget()
+        central_widget.setObjectName("centralWidget")
         self.setCentralWidget(central_widget)
         main_layout = QVBoxLayout(central_widget)
-        main_layout.setContentsMargins(12, 12, 12, 12)
-        main_layout.setSpacing(10)
+        main_layout.setContentsMargins(24, 20, 24, 14)
+        main_layout.setSpacing(16)
+
+        header = QHBoxLayout()
+        brand_icon = QLabel()
+        brand_icon.setPixmap(logo_icon().pixmap(42, 42))
+        header.addWidget(brand_icon)
+        brand_text = QVBoxLayout()
+        brand_text.setSpacing(1)
+        brand_name = QLabel("MailLingerK")
+        brand_name.setStyleSheet("font-size: 21px; font-weight: 700; color: #f6f7fb;")
+        brand_subtitle = QLabel("Theo dõi PDF từ Outlook, tự động và an toàn")
+        brand_subtitle.setStyleSheet(f"font-size: 10px; color: {MUTED};")
+        brand_text.addWidget(brand_name)
+        brand_text.addWidget(brand_subtitle)
+        header.addLayout(brand_text)
+        header.addStretch()
+        compatibility = QLabel("●  Outlook Web  ·  Outlook App")
+        compatibility.setStyleSheet(f"color: {ACCENT}; font-weight: 600; padding: 8px 12px; background: #2a1d22; border-radius: 8px;")
+        header.addWidget(compatibility)
+        main_layout.addLayout(header)
 
         # Tabs container
         self.tabs = QTabWidget()
@@ -86,11 +109,14 @@ class MainWindow(QMainWindow):
         self.tab_customers = CustomersTab(self)
         self.tab_monitor = MonitorConfigTab(self)
 
-        self.tabs.addTab(self.tab_dashboard, "📊 Bảng điều khiển")
-        self.tabs.addTab(self.tab_mail, "✉️ Cấu hình Mail")
-        self.tabs.addTab(self.tab_storage, "📁 Cấu hình Thư mục & Gợi ý")
-        self.tabs.addTab(self.tab_customers, "👥 Quản lý Khách hàng")
-        self.tabs.addTab(self.tab_monitor, "⏱️ Tự động & Thông báo")
+        self.tabs.addTab(self.tab_dashboard, "Tổng quan")
+        self.tabs.addTab(self.tab_mail, "Mail")
+        self.tabs.addTab(self.tab_storage, "Lưu trữ")
+        self.tabs.addTab(self.tab_customers, "Khách hàng")
+        self.tabs.addTab(self.tab_monitor, "Tự động")
+        self.tabs.tabBar().setUsesScrollButtons(True)
+        self.tabs.tabBar().setElideMode(Qt.TextElideMode.ElideRight)
+        self.tabs.tabBar().setExpanding(False)
 
         main_layout.addWidget(self.tabs, 1)
 
@@ -126,9 +152,9 @@ class MainWindow(QMainWindow):
 
     def _init_system_tray(self) -> None:
         """Create Windows System Tray Icon."""
-        icon = self.style().standardIcon(QStyle.StandardPixmap.SP_DriveNetIcon)
+        icon = logo_icon()
         self.tray_icon = QSystemTrayIcon(icon, self)
-        self.tray_icon.setToolTip("Outlook PDF Watcher")
+        self.tray_icon.setToolTip("MailLingerK")
 
         from PyQt6.QtWidgets import QMenu
         tray_menu = QMenu()
@@ -184,7 +210,7 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 self.hide()
                 self.tray_icon.showMessage(
-                    "Outlook PDF Watcher",
+                    "MailLingerK",
                     "Ứng dụng vẫn đang chạy ngầm dưới thanh tác vụ để theo dõi email.",
                     QSystemTrayIcon.MessageIcon.Information,
                     2000,
@@ -198,6 +224,25 @@ class MainWindow(QMainWindow):
         event.accept()
 
     def _load_config(self) -> None:
+        if not self.config_path.exists():
+            # Tự động nạp mẫu từ config.example.yaml nếu có (kể cả khi chạy file .exe đóng gói)
+            example_candidates = [
+                Path("config.example.yaml"),
+                Path(getattr(sys, "_MEIPASS", ".")) / "config.example.yaml",
+            ]
+            for cand in example_candidates:
+                if cand.is_file():
+                    try:
+                        import shutil
+                        shutil.copyfile(cand, self.config_path)
+                        self.tab_dashboard.append_log(
+                            "INFO",
+                            f"Đã tự động khởi tạo tệp cấu hình '{self.config_path.name}' từ cấu hình mẫu."
+                        )
+                        break
+                    except Exception as err:
+                        logger.warning("Không thể tự động sao chép config.example.yaml: %s", err)
+
         if not self.config_path.exists():
             self.tab_dashboard.append_log(
                 "WARNING",

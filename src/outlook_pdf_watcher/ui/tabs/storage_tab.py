@@ -13,7 +13,6 @@ from PyQt6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QPushButton,
     QRadioButton,
@@ -41,7 +40,10 @@ class StorageConfigTab(QWidget):
         # 1. Root Directory Section
         root_group = QGroupBox("📁 Thư mục lưu trữ chính (Storage Root)")
         form_root = QFormLayout(root_group)
-        form_root.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form_root.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form_root.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form_root.setHorizontalSpacing(18)
+        form_root.setVerticalSpacing(10)
 
         root_picker_layout = QHBoxLayout()
         self.root_input = QLineEdit()
@@ -56,16 +58,15 @@ class StorageConfigTab(QWidget):
 
         form_root.addRow("<b>Đường dẫn gốc:</b>", root_picker_layout)
 
-        root_hint = QLabel("💡 Tất cả các tệp PDF tải về sẽ được phân nhóm vào các thư mục con trong đường dẫn này.")
-        root_hint.setStyleSheet("color: #888888; font-size: 11px;")
-        form_root.addRow("", root_hint)
-
         main_layout.addWidget(root_group)
 
         # 2. Storage Rules Section
         rules_group = QGroupBox("⚙️ Quy tắc phân cấp ngày & Xử lý trùng lặp")
         form_rules = QFormLayout(rules_group)
-        form_rules.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form_rules.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form_rules.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form_rules.setHorizontalSpacing(18)
+        form_rules.setVerticalSpacing(10)
 
         # Date Format string
         date_fmt_layout = QHBoxLayout()
@@ -83,11 +84,11 @@ class StorageConfigTab(QWidget):
 
         # Conflict policy
         conflict_layout = QHBoxLayout()
-        self.radio_suffix = QRadioButton("Thêm hậu tố _2, _3 (Khuyên dùng - Không bao giờ mất dữ liệu)")
+        self.radio_suffix = QRadioButton("Thêm hậu tố _2, _3")
         self.radio_suffix.setChecked(True)
         self.radio_suffix.toggled.connect(self._on_values_changed)
 
-        self.radio_skip = QRadioButton("Bỏ qua (Giữ file cũ)")
+        self.radio_skip = QRadioButton("Bỏ qua")
         self.radio_skip.toggled.connect(self._on_values_changed)
 
         self.conflict_group = QButtonGroup(self)

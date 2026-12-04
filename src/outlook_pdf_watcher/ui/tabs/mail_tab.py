@@ -8,13 +8,14 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QFormLayout,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -35,25 +36,55 @@ class MailConfigTab(QWidget):
         self._init_ui()
 
     def _init_ui(self) -> None:
-        main_layout = QVBoxLayout(self)
+        page_layout = QVBoxLayout(self)
+        page_layout.setContentsMargins(0, 0, 0, 0)
+        scroll_area = QScrollArea(self)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
+        content = QWidget()
+        main_layout = QVBoxLayout(content)
+        main_layout.setContentsMargins(8, 8, 8, 12)
         main_layout.setSpacing(14)
+
+        outlook_hint = QLabel(
+            "Kết nối trực tiếp hộp thư Microsoft 365/Outlook bằng IMAP bảo mật. "
+            "Bạn có thể mở Outlook Web hoặc Outlook App song song; dữ liệu vẫn đồng bộ trên cùng mailbox."
+        )
+        outlook_hint.setWordWrap(True)
+        outlook_hint.setStyleSheet("color: #cdd3df; background: #2a1d22; border: 1px solid #58323a; border-radius: 10px; padding: 10px 12px;")
+        main_layout.addWidget(outlook_hint)
 
         # 1. Server Settings Group
         server_group = QGroupBox("🌐 Cấu hình máy chủ thư điện tử (Mail Server)")
-        form_server = QFormLayout(server_group)
-        form_server.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form_server = QVBoxLayout(server_group)
+        form_server.setContentsMargins(18, 24, 18, 16)
+        form_server.setSpacing(7)
 
         # Protocol
         self.protocol_combo = QComboBox()
         self.protocol_combo.addItems(["IMAP (Khuyến nghị cho Outlook/Gmail)", "POP3"])
+        self.protocol_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.protocol_combo.setMinimumContentsLength(25)
         self.protocol_combo.currentIndexChanged.connect(self._on_protocol_changed)
-        form_server.addRow("<b>Giao thức (Protocol):</b>", self.protocol_combo)
+        form_server.addWidget(QLabel("Giao thức (Protocol)"))
+        form_server.addWidget(self.protocol_combo)
+
+        preset_row = QHBoxLayout()
+        preset_label = QLabel("Cấu hình nhanh:")
+        preset_label.setStyleSheet("color: #9ba3b2;")
+        preset_row.addWidget(preset_label)
+        outlook_preset = QPushButton("Microsoft 365 / Outlook")
+        outlook_preset.clicked.connect(self._apply_outlook_preset)
+        preset_row.addWidget(outlook_preset)
+        preset_row.addStretch()
+        form_server.addLayout(preset_row)
 
         # Host
         self.host_input = QLineEdit()
         self.host_input.setPlaceholderText("Ví dụ: imap.outlook.com hoặc imap.example.com")
         self.host_input.textChanged.connect(self.config_changed.emit)
-        form_server.addRow("<b>Địa chỉ máy chủ (Host):</b>", self.host_input)
+        form_server.addWidget(QLabel("Địa chỉ máy chủ (Host)"))
+        form_server.addWidget(self.host_input)
 
         # Port & SSL
         port_ssl_layout = QHBoxLayout()
@@ -68,33 +99,40 @@ class MailConfigTab(QWidget):
         self.ssl_check.toggled.connect(self.config_changed.emit)
         port_ssl_layout.addWidget(self.ssl_check)
         port_ssl_layout.addStretch()
-        form_server.addRow("<b>Cổng kết nối (Port):</b>", port_ssl_layout)
+        form_server.addWidget(QLabel("Cổng kết nối (Port)"))
+        form_server.addLayout(port_ssl_layout)
 
         # Folder
         self.folder_input = QLineEdit("INBOX")
         self.folder_input.setPlaceholderText("INBOX")
         self.folder_input.textChanged.connect(self.config_changed.emit)
-        form_server.addRow("<b>Hộp thư theo dõi:</b>", self.folder_input)
+        form_server.addWidget(QLabel("Hộp thư theo dõi"))
+        form_server.addWidget(self.folder_input)
 
         # Timeout
         self.timeout_spin = QSpinBox()
         self.timeout_spin.setRange(5, 120)
         self.timeout_spin.setValue(30)
         self.timeout_spin.setSuffix(" giây")
-        form_server.addRow("<b>Thời gian chờ (Timeout):</b>", self.timeout_spin)
+        form_server.addWidget(QLabel("Thời gian chờ (Timeout)"))
+        form_server.addWidget(self.timeout_spin)
 
         main_layout.addWidget(server_group)
 
         # 2. Authentication Group
         auth_group = QGroupBox("🔐 Tài khoản & Mật khẩu")
-        form_auth = QFormLayout(auth_group)
-        form_auth.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form_auth = QGridLayout(auth_group)
+        form_auth.setContentsMargins(18, 24, 18, 16)
+        form_auth.setHorizontalSpacing(16)
+        form_auth.setVerticalSpacing(10)
+        form_auth.setColumnStretch(1, 1)
 
         # Username
         self.user_input = QLineEdit()
         self.user_input.setPlaceholderText("Ví dụ: user@company.com")
         self.user_input.textChanged.connect(self._on_user_changed)
-        form_auth.addRow("<b>Tài khoản Email:</b>", self.user_input)
+        form_auth.addWidget(QLabel("Tài khoản Email:"), 0, 0)
+        form_auth.addWidget(self.user_input, 0, 1)
 
         # Password
         pwd_layout = QHBoxLayout()
@@ -107,21 +145,14 @@ class MailConfigTab(QWidget):
         self.btn_toggle_pwd.setFixedWidth(60)
         self.btn_toggle_pwd.clicked.connect(self._toggle_pwd_visibility)
         pwd_layout.addWidget(self.btn_toggle_pwd)
-        form_auth.addRow("<b>Mật khẩu:</b>", pwd_layout)
+        form_auth.addWidget(QLabel("Mật khẩu:"), 1, 0)
+        form_auth.addLayout(pwd_layout, 1, 1)
 
         # Credential Manager Status
         self.cred_status_label = QLabel()
+        self.cred_status_label.setWordWrap(True)
         self.cred_status_label.setStyleSheet("color: #888888; font-size: 11px;")
-        form_auth.addRow("", self.cred_status_label)
-
-        # Security Note
-        sec_note = QLabel(
-            "🔒 <b>Bảo mật tuyệt đối:</b> Mật khẩu được mã hóa an toàn trong <b>Windows Credential Manager</b>. "
-            "Hệ thống tuyệt đối KHÔNG lưu mật khẩu dạng văn bản trần vào bất kỳ tệp tin nào."
-        )
-        sec_note.setStyleSheet("color: #4ec9b0; font-size: 11px;")
-        sec_note.setWordWrap(True)
-        form_auth.addRow("", sec_note)
+        form_auth.addWidget(self.cred_status_label, 2, 1)
 
         main_layout.addWidget(auth_group)
 
@@ -138,6 +169,16 @@ class MailConfigTab(QWidget):
         main_layout.addLayout(test_box)
 
         main_layout.addStretch()
+        scroll_area.setWidget(content)
+        page_layout.addWidget(scroll_area)
+
+    def _apply_outlook_preset(self) -> None:
+        """Apply Microsoft 365 IMAP defaults shared by Outlook Web and desktop."""
+        self.protocol_combo.setCurrentIndex(0)
+        self.host_input.setText("outlook.office365.com")
+        self.port_spin.setValue(993)
+        self.ssl_check.setChecked(True)
+        self.folder_input.setText("INBOX")
 
     def _on_protocol_changed(self, index: int) -> None:
         if index == 1:  # POP3

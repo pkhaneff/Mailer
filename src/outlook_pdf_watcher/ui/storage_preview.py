@@ -54,7 +54,7 @@ class StorageStructurePreviewWidget(QGroupBox):
     format_changed = pyqtSignal(str)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
-        super().__init__("💡 Gợi ý cấu trúc thư mục & Xem trước trực quan", parent)
+        super().__init__("📁 Xem trước cấu trúc thư mục", parent)
         self._init_ui()
 
     def _init_ui(self) -> None:
@@ -63,7 +63,7 @@ class StorageStructurePreviewWidget(QGroupBox):
 
         # Preset selection header
         preset_layout = QHBoxLayout()
-        preset_label = QLabel("<b>Mẫu cấu trúc ngày gợi ý:</b>")
+        preset_label = QLabel("<b>Mẫu cấu trúc ngày:</b>")
         self.preset_combo = QComboBox()
         for fmt, label, desc in DATE_TEMPLATES:
             self.preset_combo.addItem(f"{label}", fmt)
@@ -73,12 +73,6 @@ class StorageStructurePreviewWidget(QGroupBox):
         preset_layout.addWidget(self.preset_combo, 1)
         layout.addLayout(preset_layout)
 
-        # Description of current template
-        self.desc_label = QLabel()
-        self.desc_label.setStyleSheet("color: #888888; font-style: italic;")
-        self.desc_label.setWordWrap(True)
-        layout.addWidget(self.desc_label)
-
         # Tree preview container
         preview_box = QFrame()
         preview_box.setStyleSheet(
@@ -87,7 +81,7 @@ class StorageStructurePreviewWidget(QGroupBox):
         box_layout = QVBoxLayout(preview_box)
         box_layout.setContentsMargins(6, 6, 6, 6)
 
-        header_preview = QLabel("🌳 <b>Cây thư mục mẫu sẽ được tạo tự động:</b>")
+        header_preview = QLabel("🌳 <b>Cây thư mục mẫu:</b>")
         header_preview.setStyleSheet("color: #4ec9b0; font-size: 13px;")
         box_layout.addWidget(header_preview)
 
@@ -101,16 +95,6 @@ class StorageStructurePreviewWidget(QGroupBox):
         box_layout.addWidget(self.preview_text)
 
         layout.addWidget(preview_box)
-
-        # Security & Integrity Callout
-        callout = QLabel(
-            "🛡️ <b>Đặc điểm an toàn:</b> Hệ thống tự động khử ký tự cấm của Windows, "
-            "ghi file dạng nguyên tử (Atomic write qua tệp .tmp), không ghi đè mất dữ liệu cũ "
-            "và kiểm tra Magic Bytes %PDF- trước khi lưu."
-        )
-        callout.setStyleSheet("color: #9cdcfe; font-size: 11px;")
-        callout.setWordWrap(True)
-        layout.addWidget(callout)
 
         self._update_preview()
 
@@ -135,14 +119,6 @@ class StorageStructurePreviewWidget(QGroupBox):
         conflict_policy: str = "suffix",
     ) -> None:
         fmt = custom_fmt or self.preset_combo.currentData() or "%d%m%Y"
-
-        # Update description text
-        for f, label, desc in DATE_TEMPLATES:
-            if f == fmt:
-                self.desc_label.setText(desc)
-                break
-        else:
-            self.desc_label.setText("Định dạng ngày tùy chỉnh do người dùng cấu hình.")
 
         now = datetime.now()
         try:

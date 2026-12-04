@@ -1,5 +1,5 @@
 @echo off
-title Outlook PDF Watcher Desktop
+title MailLingerK Desktop
 cd /d "%~dp0"
 
 REM Kiem tra moi truong ao mailer hoac .venv

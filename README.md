@@ -20,7 +20,7 @@ MailLingerK is a desktop application that monitors a mailbox, matches messages a
 
 The application connects directly to your mail server. Attachment files, processing records, and application logs are stored on your computer. No project-operated backend or separate database server is required.
 
-> **Current status:** source release `0.1.0` supports IMAP and POP3 with username/password authentication. Gmail API, Microsoft Graph, and OAuth 2.0 sign-in are not implemented. Account compatibility depends on the email provider's authentication requirements and your organization's access policies.
+> **Current status:** version `0.1.1` supports IMAP and POP3 with username/password authentication. Gmail API, Microsoft Graph, and OAuth 2.0 sign-in are not implemented. Account compatibility depends on the email provider's authentication requirements and your organization's access policies.
 
 ## Features
 
@@ -32,14 +32,14 @@ The application connects directly to your mail server. Attachment files, process
 | Filename collision handling | Use the recommended `suffix` policy to append `_2`, `_3`, and so on when a destination filename already exists. See the `skip` limitation below. |
 | PDF header validation | Check for the `%PDF-` header and sanitize attachment filenames before saving. This does not validate the entire PDF or scan for malware. |
 | Scheduled scanning | Run a single scan or poll at a configurable interval. IMAP also supports a date-based lookback window. |
-| Desktop interface and CLI | Configure accounts and customers, view recent attachments and logs, or run scans from the command line. |
+| Desktop interface and CLI | Configure accounts and customers, view recent attachments and processing statistics, or run scans from the command line. |
 | Windows notifications | Display notifications when attachments are saved or errors occur, with logging as a fallback. |
 
 ### Desktop interface
 
 ![Desktop dashboard showing synthetic customers and attachment records](docs/images/dashboard.png)
 
-*Screenshot captured from the released source using synthetic data. The current interface is in Vietnamese. The Python package and some application labels retain the original name, Outlook PDF Watcher.*
+*Screenshot captured from the current source using synthetic data. The current interface is in Vietnamese. The Python package retains the original name, `outlook_pdf_watcher`.*
 
 ### Output directory structure
 
@@ -120,7 +120,7 @@ python -m outlook_pdf_watcher ui
 
 Configure your mail account and output directory, add customers, and save the configuration. Test the connection before starting mailbox monitoring.
 
-**Platform support:** desktop notifications and file/directory opening actions are primarily implemented for Windows. The application can run from source on macOS/Linux, but desktop integration is limited. Release `v0.1.0` is a source release; it does not include validated Windows or macOS binaries.
+**Platform support:** desktop notifications and file/directory opening actions are primarily implemented for Windows. The application can run from source on macOS/Linux, but desktop integration is limited. The CI workflow builds Windows executable archives; macOS/Linux currently use source installation. Executable builds are not code-signed.
 
 ### Command-line interface
 
@@ -137,7 +137,7 @@ Run these commands from the project directory with the virtual environment activ
 ## Data handling and mailbox access
 
 - **Local persistence:** PDF attachments are saved to your selected directory, processing records to SQLite, and application logs to `logs/` by default. The current processing workflow does not require a project-operated relay server.
-- **Credential storage:** the application uses `keyring` with an available operating-system credential store, or the `OUTLOOK_PDF_WATCHER_PASSWORD` environment variable. Do not commit passwords, tokens, or personal configuration files.
+- **Credential storage:** the application uses `keyring` with an available operating-system credential store, or the `MAILLINGERK_PASSWORD` environment variable. The legacy `OUTLOOK_PDF_WATCHER_PASSWORD` variable is also supported. Do not commit passwords, tokens, or personal configuration files.
 - **IMAP access:** the mailbox is selected in read-only mode, and message content is fetched with `BODY.PEEK[]` to avoid setting the `\Seen` flag.
 - **POP3 access:** the client retrieves messages without issuing deletion commands. Read/unread behavior depends on the server; POP3 does not provide IMAP-style message flags.
 - **File writes:** attachments are written to a temporary file in the destination directory, flushed to disk, and moved into place with `os.replace`. This reduces partial-file exposure; it does not provide a transaction spanning both the filesystem and SQLite.
@@ -161,6 +161,12 @@ The following items are planned directions and are **not included in the current
 - Browser-based sign-in, minimum necessary access scopes, and secure token storage.
 - Multiple-account management and local email/PDF import.
 - Improved macOS/Linux integration and application packaging.
+
+## CI and release automation
+
+GitHub Actions checks the public file policy and scans reachable Git history with Gitleaks before running the test suite on Windows, macOS, and Linux with Python 3.10 and 3.11. It then builds a wheel, a source distribution, and a Windows executable archive, and checks distribution contents for private files.
+
+Version tags matching `v*` publish the built artifacts to GitHub Releases only after these jobs succeed. Windows archives include the executable, example configuration, README, and MIT License; a SHA-256 checksum is provided separately. Build artifacts never include personal configuration, local databases, or runtime logs.
 
 ## Development and testing
 

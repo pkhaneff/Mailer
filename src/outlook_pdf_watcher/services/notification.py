@@ -86,12 +86,12 @@ class NotificationService:
 
     def notify_saved_pdfs(self, customer_name: str, count: int, date_folder: str) -> None:
         """Trigger notification for successfully saved PDF files."""
-        title = "Outlook PDF Watcher"
+        title = "MailLingerK"
         message = f"Đã lưu {count} tệp PDF từ '{customer_name}' vào thư mục ngày {date_folder}."
         self.notify(title, message)
 
     def notify_error(self, error_message: str) -> None:
         """Trigger notification for critical operational failures."""
-        title = "Outlook PDF Watcher - Lỗi"
+        title = "MailLingerK - Lỗi"
         message = f"Cảnh báo: {error_message[:150]}"
         self.notify(title, message)

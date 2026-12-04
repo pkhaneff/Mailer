@@ -11,7 +11,8 @@ import yaml
 
 from outlook_pdf_watcher.exceptions import AuthenticationError, ConfigError
 
-DEFAULT_SERVICE_NAME = "outlook_pdf_watcher"
+DEFAULT_SERVICE_NAME = "maillingerk"
+LEGACY_SERVICE_NAME = "outlook_pdf_watcher"
 
 
 @dataclass(frozen=True)
@@ -72,20 +73,22 @@ class AppConfig:
 
 def get_password(username: str, service_name: str = DEFAULT_SERVICE_NAME) -> str:
     """
-    Retrieve IMAP password securely from Windows Credential Manager or environment.
+    Retrieve IMAP/POP3 password securely from Windows Credential Manager or environment.
     Never reads plain-text password from YAML config file.
 
     Order of resolution:
-    1. Environment variable 'OUTLOOK_PDF_WATCHER_PASSWORD' (useful for CI/testing)
-    2. Windows Credential Manager via keyring
+    1. Environment variable 'MAILLINGERK_PASSWORD' or 'OUTLOOK_PDF_WATCHER_PASSWORD'
+    2. Windows Credential Manager via keyring (maillingerk -> fallback to outlook_pdf_watcher)
     """
-    env_password = os.getenv("OUTLOOK_PDF_WATCHER_PASSWORD")
+    env_password = os.getenv("MAILLINGERK_PASSWORD") or os.getenv("OUTLOOK_PDF_WATCHER_PASSWORD")
     if env_password:
         return env_password
 
     try:
         import keyring
         stored_password = keyring.get_password(service_name, username)
+        if not stored_password and service_name != LEGACY_SERVICE_NAME:
+            stored_password = keyring.get_password(LEGACY_SERVICE_NAME, username)
         if stored_password:
             return stored_password
     except Exception as exc:
@@ -96,7 +99,7 @@ def get_password(username: str, service_name: str = DEFAULT_SERVICE_NAME) -> str
 
     raise AuthenticationError(
         f"No password found for user '{username}'. "
-        f"Please run 'python scripts/setup_credentials.py' or set OUTLOOK_PDF_WATCHER_PASSWORD."
+        f"Please enter the password in the Mail Configuration tab or set MAILLINGERK_PASSWORD."
     )
 
 
@@ -114,11 +117,13 @@ def set_password(username: str, password: str, service_name: str = DEFAULT_SERVI
 
 def has_password(username: str, service_name: str = DEFAULT_SERVICE_NAME) -> bool:
     """Check if password exists in Windows Credential Manager or env."""
-    if os.getenv("OUTLOOK_PDF_WATCHER_PASSWORD"):
+    if os.getenv("MAILLINGERK_PASSWORD") or os.getenv("OUTLOOK_PDF_WATCHER_PASSWORD"):
         return True
     try:
         import keyring
         pwd = keyring.get_password(service_name, username)
+        if not pwd and service_name != LEGACY_SERVICE_NAME:
+            pwd = keyring.get_password(LEGACY_SERVICE_NAME, username)
         return bool(pwd)
     except Exception:
         return False

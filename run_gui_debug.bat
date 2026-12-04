@@ -1,5 +1,5 @@
 @echo off
-title Outlook PDF Watcher Desktop (Debug Console)
+title MailLingerK Desktop (Debug Console)
 cd /d "%~dp0"
 
 if exist "mailer\Scripts\python.exe" (

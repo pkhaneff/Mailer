@@ -20,7 +20,6 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
-    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -35,18 +34,18 @@ class StatCard(QFrame):
     def __init__(self, title: str, value: str = "0", color: str = "#4ec9b0", parent=None) -> None:
         super().__init__(parent)
         self.setStyleSheet(
-            f"background-color: #252526; border: 1px solid #3c3c3c; border-radius: 8px; padding: 10px;"
+            f"background-color: #20242c; border: 1px solid #303641; border-radius: 12px; padding: 10px;"
         )
         layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(4)
 
         self.lbl_title = QLabel(title)
-        self.lbl_title.setStyleSheet("color: #888888; font-size: 11px; font-weight: bold;")
+        self.lbl_title.setStyleSheet("color: #9ba3b2; font-size: 11px; font-weight: 600;")
         layout.addWidget(self.lbl_title)
 
         self.lbl_value = QLabel(value)
-        self.lbl_value.setStyleSheet(f"color: {color}; font-size: 22px; font-weight: bold;")
+        self.lbl_value.setStyleSheet(f"color: {color}; font-size: 26px; font-weight: 700;")
         layout.addWidget(self.lbl_value)
 
     def set_value(self, val: str) -> None:
@@ -142,27 +141,6 @@ class DashboardTab(QWidget):
 
         main_layout.addWidget(recent_group, 2)
 
-        # 4. Live Log Console
-        log_group = QGroupBox("📜 Nhật ký hoạt động thời gian thực (Live Log)")
-        log_layout = QVBoxLayout(log_group)
-
-        self.log_text = QTextEdit()
-        self.log_text.setReadOnly(True)
-        self.log_text.setStyleSheet(
-            "background-color: #181818; color: #cccccc; font-family: 'Consolas', 'Courier New', monospace; "
-            "font-size: 11px; border: none; padding: 4px;"
-        )
-        log_layout.addWidget(self.log_text)
-
-        log_btn_bar = QHBoxLayout()
-        self.btn_clear_log = QPushButton("🧹 Xóa nhật ký")
-        self.btn_clear_log.clicked.connect(self.log_text.clear)
-        log_btn_bar.addStretch()
-        log_btn_bar.addWidget(self.btn_clear_log)
-        log_layout.addLayout(log_btn_bar)
-
-        main_layout.addWidget(log_group, 1)
-
     def set_monitoring_state(self, running: bool) -> None:
         """Update buttons and status badge to reflect active / inactive monitoring."""
         self.btn_start.setEnabled(not running)
@@ -187,17 +165,8 @@ class DashboardTab(QWidget):
         )
 
     def append_log(self, level: str, message: str) -> None:
-        """Append a colored log message to the log viewer."""
-        color = "#cccccc"
-        if level in ("WARNING", "WARN"):
-            color = "#dcdcaa"
-        elif level in ("ERROR", "FATAL", "CRITICAL"):
-            color = "#f48771"
-        elif level == "INFO":
-            color = "#9cdcfe"
-
-        html_line = f"<span style='color: {color};'>[{level}] {message}</span>"
-        self.log_text.append(html_line)
+        """Keep the logging signal compatible without rendering a live console."""
+        return
 
     def refresh_stats_and_table(self, db_path: Path) -> None:
         """Query SQLite database and update metric cards and recent files table."""

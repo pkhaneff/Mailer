@@ -12,20 +12,23 @@ from PyQt6.QtWidgets import QApplication
 import qdarktheme
 
 from outlook_pdf_watcher.ui.main_window import MainWindow
+from outlook_pdf_watcher.ui.theme import logo_icon, stylesheet
 
 
 def run_ui(config_path: str | Path = "config.yaml") -> int:
     """Launch the PyQt6 Desktop Application."""
     # Enable high-DPI scaling
     app = QApplication(sys.argv)
-    app.setApplicationName("Outlook PDF Watcher")
-    app.setOrganizationName("OutlookPDFWatcher")
+    app.setApplicationName("MailLingerK")
+    app.setOrganizationName("MailLingerK")
+    app.setWindowIcon(logo_icon())
 
     # Modern dark theme
     if hasattr(qdarktheme, "setup_theme"):
         qdarktheme.setup_theme("dark")
     elif hasattr(qdarktheme, "load_stylesheet"):
         app.setStyleSheet(qdarktheme.load_stylesheet("dark"))
+    app.setStyleSheet(stylesheet())
 
     # Set readable font
     font = QFont("Segoe UI", 10)

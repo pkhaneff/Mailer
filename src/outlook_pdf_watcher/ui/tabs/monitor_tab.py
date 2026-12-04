@@ -11,7 +11,6 @@ from PyQt6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QRadioButton,
     QSpinBox,
@@ -38,7 +37,10 @@ class MonitorConfigTab(QWidget):
         # 1. Polling Cycle
         poll_group = QGroupBox("⏱️ Chu kỳ kiểm tra hòm thư tự động")
         form_poll = QFormLayout(poll_group)
-        form_poll.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form_poll.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form_poll.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form_poll.setHorizontalSpacing(18)
+        form_poll.setVerticalSpacing(10)
 
         self.interval_spin = QSpinBox()
         self.interval_spin.setRange(5, 3600)
@@ -47,16 +49,15 @@ class MonitorConfigTab(QWidget):
         self.interval_spin.valueChanged.connect(self.config_changed.emit)
         form_poll.addRow("<b>Khoảng cách giữa các lần quét:</b>", self.interval_spin)
 
-        poll_hint = QLabel("💡 30 - 60 giây là chu kỳ lý tưởng để không làm quá tải máy chủ email.")
-        poll_hint.setStyleSheet("color: #888888; font-size: 11px;")
-        form_poll.addRow("", poll_hint)
-
         main_layout.addWidget(poll_group)
 
         # 2. Startup Mode & Backfill
         mode_group = QGroupBox("🔍 Chế độ quét khi khởi động")
         form_mode = QFormLayout(mode_group)
-        form_mode.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        form_mode.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        form_mode.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form_mode.setHorizontalSpacing(18)
+        form_mode.setVerticalSpacing(10)
 
         mode_layout = QHBoxLayout()
         self.radio_backfill = QRadioButton("Quét bù các ngày trước (Backfill)")
@@ -81,10 +82,6 @@ class MonitorConfigTab(QWidget):
         self.backfill_spin.setSuffix(" ngày")
         self.backfill_spin.valueChanged.connect(self.config_changed.emit)
         form_mode.addRow("<b>Số ngày quét bù:</b>", self.backfill_spin)
-
-        mode_hint = QLabel("💡 Giúp quét và tải lại các email gửi đến trong kỳ nghỉ lễ hoặc khi máy tính tắt nguồn.")
-        mode_hint.setStyleSheet("color: #888888; font-size: 11px;")
-        form_mode.addRow("", mode_hint)
 
         main_layout.addWidget(mode_group)
 
