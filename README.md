@@ -1,65 +1,66 @@
 <p align="center">
-  <img src="docs/images/cover.svg" alt="MailLingerK — Từ hộp thư đến thư mục, PDF được sắp xếp ngay trên máy bạn" width="100%">
+  <img src="docs/images/cover.svg" alt="MailLingerK — Extract PDF email attachments and organize them locally" width="100%">
 </p>
 
 <p align="center">
-  <strong>Tự động lấy PDF từ email. Phân loại theo khách hàng. Lưu trên máy của bạn.</strong>
+  <strong>Extract PDF attachments. Organize by customer. Store locally.</strong>
 </p>
 
 <p align="center">
-  <a href="#bắt-đầu">Bắt đầu</a> ·
-  <a href="#những-gì-ứng-dụng-làm-được">Tính năng</a> ·
-  <a href="#dữ-liệu-và-quyền-truy-cập">Dữ liệu &amp; quyền truy cập</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#data-handling-and-mailbox-access">Data handling</a> ·
   <a href="https://github.com/pkhaneff/Mailer/releases">Releases</a> ·
   <a href="LICENSE">MIT License</a>
 </p>
 
-## Bớt tải file. Bớt sắp xếp thủ công.
+## From inbox to organized files
 
-MailLingerK theo dõi hộp thư, tìm email từ những người gửi bạn chọn và lưu PDF đính kèm vào đúng thư mục khách hàng, theo ngày nhận. Phù hợp với công việc xử lý hóa đơn, báo giá và chứng từ lặp lại mỗi ngày.
+MailLingerK is a desktop application that monitors a mailbox, matches messages against configured sender addresses, and saves PDF attachments into customer and date directories. It is intended for recurring document workflows involving invoices, quotations, and similar email attachments.
 
-Ứng dụng chạy trên máy người dùng, kết nối trực tiếp đến máy chủ email và lưu file cùng lịch sử xử lý tại máy. Không cần triển khai backend hay database server riêng.
+The application connects directly to your mail server. Attachment files, processing records, and application logs are stored on your computer. No project-operated backend or separate database server is required.
 
-> **Trạng thái:** bản source `0.1.0` hỗ trợ IMAP/POP3 bằng tài khoản và mật khẩu. Đăng nhập Google/Microsoft qua OAuth chưa được triển khai. Việc kết nối phụ thuộc vào phương thức đăng nhập và chính sách của nhà cung cấp email.
+> **Current status:** source release `0.1.0` supports IMAP and POP3 with username/password authentication. Gmail API, Microsoft Graph, and OAuth 2.0 sign-in are not implemented. Account compatibility depends on the email provider's authentication requirements and your organization's access policies.
 
-## Những gì ứng dụng làm được
+## Features
 
-| Nhu cầu | Cách MailLingerK xử lý |
+| Capability | Behavior |
 | --- | --- |
-| Chỉ nhận tài liệu từ đúng khách hàng | Ánh xạ địa chỉ người gửi vào từng khách hàng; hỗ trợ nhiều địa chỉ cho một khách hàng. |
-| Tìm lại PDF nhanh hơn | Lưu theo thư mục khách hàng và ngày nhận, với định dạng ngày và múi giờ tùy chọn. |
-| Giảm việc tải lặp | SQLite ghi nhận email đã xử lý; giao diện hiển thị lịch sử file và thống kê. |
-| Giữ file cũ khi trùng tên | Chọn thêm hậu tố `_2`, `_3` hoặc bỏ qua file trùng tên. |
-| Loại file không đúng định dạng | Kiểm tra phần đầu `%PDF-` và làm sạch tên file trước khi lưu. Đây không phải chức năng quét mã độc. |
-| Tự động theo dõi | Quét một lần, giám sát theo chu kỳ hoặc quét bù một khoảng ngày với IMAP. |
-| Theo dõi quá trình xử lý | Giao diện desktop, nhật ký hoạt động và thông báo trên Windows. |
+| Sender-based routing | Map one or more sender addresses to each customer directory. |
+| Date-based organization | Group attachments by the effective message date, converted to the configured time zone. |
+| Processing-state tracking | Use SQLite records to identify previously processed messages and display processing statistics. |
+| Filename collision handling | Use the recommended `suffix` policy to append `_2`, `_3`, and so on when a destination filename already exists. See the `skip` limitation below. |
+| PDF header validation | Check for the `%PDF-` header and sanitize attachment filenames before saving. This does not validate the entire PDF or scan for malware. |
+| Scheduled scanning | Run a single scan or poll at a configurable interval. IMAP also supports a date-based lookback window. |
+| Desktop interface and CLI | Configure accounts and customers, view recent attachments and logs, or run scans from the command line. |
+| Windows notifications | Display notifications when attachments are saved or errors occur, with logging as a fallback. |
 
-### Giao diện desktop
+### Desktop interface
 
-![Giao diện dashboard với khách hàng và email giả lập](docs/images/dashboard.png)
+![Desktop dashboard showing synthetic customers and attachment records](docs/images/dashboard.png)
 
-*Ảnh chụp từ mã nguồn của bản phát hành, sử dụng dữ liệu giả lập. Tên package và một số nhãn trong giao diện vẫn là Outlook PDF Watcher.*
+*Screenshot captured from the released source using synthetic data. The current interface is in Vietnamese. The Python package and some application labels retain the original name, Outlook PDF Watcher.*
 
-### Thư mục có cấu trúc rõ ràng
+### Output directory structure
 
 ```text
 CustomerPDF/
-├── Khach_hang_A/
+├── Customer_A/
 │   └── 04122026/
-│       ├── hoa_don.pdf
-│       └── hoa_don_2.pdf
-└── Khach_hang_B/
+│       ├── invoice.pdf
+│       └── invoice_2.pdf
+└── Customer_B/
     └── 04122026/
-        └── bao_gia.pdf
+        └── quotation.pdf
 ```
 
-Ngày thư mục được tính từ ngày nhận email theo múi giờ cấu hình. Mẫu trên sử dụng định dạng `ddMMyyyy` và chính sách thêm hậu tố khi trùng tên.
+This example uses the date format `%d%m%Y` and the `suffix` collision policy. For IMAP, the application prefers the server's `INTERNALDATE`; it falls back to the message's `Date` header, then the current time if neither is available. The effective timestamp is converted to the configured time zone before the date directory is created.
 
-## Bắt đầu
+## Getting started
 
-### 1. Chuẩn bị môi trường
+### 1. Create a Python environment
 
-Cần **Python 3.10 trở lên**, kết nối mạng đến máy chủ email và thư mục lưu PDF có quyền ghi. Giao diện dùng PyQt6; SQLite đi kèm Python.
+You need **Python 3.10 or later**, network access to your mail server, and write permission for the output directory. The desktop interface uses PyQt6; Python provides the SQLite interface.
 
 ```bash
 git clone https://github.com/pkhaneff/Mailer.git
@@ -80,89 +81,97 @@ python3 -m venv mailer
 source mailer/bin/activate
 ```
 
-Kiểm tra `python --version` là 3.10 trở lên, sau đó cài thư viện và package:
+Verify that `python --version` reports Python 3.10 or later, then install the dependencies and the project in editable mode:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pip install -e .
 ```
 
-### 2. Tạo cấu hình cá nhân
+### 2. Configure the application
 
-Sao chép [config.example.yaml](config.example.yaml) thành `config.yaml`:
+Copy [config.example.yaml](config.example.yaml) to `config.yaml`. The following command preserves an existing configuration:
 
 ```bash
 python -c "from pathlib import Path; p = Path('config.yaml'); p.exists() or p.write_bytes(Path('config.example.yaml').read_bytes())"
 ```
 
-Điền các trường sau bằng thông tin của bạn:
+Replace the example values with your own settings:
 
-| Nhóm | Thiết lập |
+| Section | Settings |
 | --- | --- |
-| `email` | Giao thức `imap` hoặc `pop3`, host, port, SSL và username. IMAP SSL thường dùng cổng 993; POP3 SSL thường dùng 995. |
-| `storage` | Thư mục lưu PDF, định dạng ngày, múi giờ và cách xử lý trùng tên. Có thể dùng `./CustomerPDF` cho đường dẫn local. |
-| `customers` | Mã khách hàng, tên thư mục và danh sách email người gửi cần theo dõi. |
-| `monitor` | Chu kỳ quét, chế độ khởi động, số ngày quét bù và thông báo. |
+| `email` | Protocol (`imap` or `pop3`), server hostname, port, `use_ssl`, and username. For implicit TLS, IMAP commonly uses port 993 and POP3 uses port 995. Set `use_ssl: true` for these connections. |
+| `storage` | Output directory, date format, time zone, and filename collision policy. A relative path such as `./CustomerPDF` is supported. Use `conflict_policy: suffix`. |
+| `database` | Path to the local SQLite database used for processing-state tracking. |
+| `customers` | Customer identifiers, directory names, and sender addresses to match. |
+| `monitor` | Polling interval, startup search mode, lookback period, and notification preferences. |
 
-Không đặt mật khẩu trong YAML. Nhập và lưu mật khẩu qua tab cấu hình Mail hoặc dùng công cụ:
+Keep passwords out of YAML files. Enter and save your password in the Mail configuration tab, or use the credential setup utility:
 
 ```bash
 python scripts/setup_credentials.py
 ```
 
-### 3. Mở ứng dụng
+### 3. Launch the desktop application
 
 ```bash
 python -m outlook_pdf_watcher ui
 ```
 
-Kiểm tra cấu hình Mail và thư mục lưu, thêm khách hàng rồi lưu cấu hình. Dùng chức năng kiểm tra kết nối trước khi bắt đầu giám sát.
+Configure your mail account and output directory, add customers, and save the configuration. Test the connection before starting mailbox monitoring.
 
-**Nền tảng:** các tiện ích mở file/thư mục và thông báo desktop của bản này chủ yếu dành cho Windows. macOS/Linux có thể chạy từ source; mức hỗ trợ tích hợp desktop còn hạn chế. Release `v0.1.0` cung cấp source code, chưa kèm binary Windows/macOS đã được kiểm chứng.
+**Platform support:** desktop notifications and file/directory opening actions are primarily implemented for Windows. The application can run from source on macOS/Linux, but desktop integration is limited. Release `v0.1.0` is a source release; it does not include validated Windows or macOS binaries.
 
-### Chạy bằng terminal
+### Command-line interface
 
-| Lệnh | Mục đích |
+Run these commands from the project directory with the virtual environment activated:
+
+| Command | Purpose |
 | --- | --- |
-| `python -m outlook_pdf_watcher check-config` | Kiểm tra cấu hình và khả năng tìm thấy mật khẩu. |
-| `python -m outlook_pdf_watcher test-connection` | Kiểm tra đăng nhập và truy cập hộp thư. |
-| `python -m outlook_pdf_watcher dry-run` | Thử luồng quét mà không lưu PDF hoặc cập nhật trạng thái xử lý. |
-| `python -m outlook_pdf_watcher scan-once` | Quét một vòng rồi thoát. |
-| `python -m outlook_pdf_watcher run` | Giám sát định kỳ; dừng bằng `Ctrl+C`. |
+| `python -m outlook_pdf_watcher check-config` | Validate the configuration and check whether credentials are available. |
+| `python -m outlook_pdf_watcher test-connection` | Test authentication and mailbox access. |
+| `python -m outlook_pdf_watcher dry-run` | Inspect up to 10 unprocessed messages without saving attachments or recording message-processing results. May initialize the database and write application logs. |
+| `python -m outlook_pdf_watcher scan-once` | Run one scan and exit. |
+| `python -m outlook_pdf_watcher run` | Poll the mailbox continuously. Press `Ctrl+C` to stop. |
 
-## Dữ liệu và quyền truy cập
+## Data handling and mailbox access
 
-- **Lưu local:** PDF ở thư mục bạn chọn; lịch sử xử lý ở SQLite; nhật ký ở thư mục `logs/`. Luồng xử lý hiện tại không cần server trung gian của dự án.
-- **Thông tin đăng nhập:** dùng `keyring` và kho bảo mật của hệ điều hành nếu khả dụng, hoặc biến môi trường `OUTLOOK_PDF_WATCHER_PASSWORD`. Không đưa mật khẩu, token hay cấu hình cá nhân vào repository.
-- **Giữ email trên máy chủ:** IMAP tải nội dung bằng `BODY.PEEK[]` để không chủ động đánh dấu thư đã đọc; POP3 không gửi lệnh xóa thư. Hành vi trạng thái của POP3 còn phụ thuộc máy chủ.
-- **Ghi file:** dùng file tạm rồi đổi tên; không ghi đè file cùng tên theo hai chính sách được hỗ trợ. Hãy sao lưu thư mục PDF và database nếu cần khôi phục sau sự cố thiết bị.
-- **Thư mục đồng bộ:** nếu chọn thư mục nằm trong OneDrive, iCloud hoặc dịch vụ tương tự, dữ liệu có thể được dịch vụ đó đồng bộ theo thiết lập của bạn.
+- **Local persistence:** PDF attachments are saved to your selected directory, processing records to SQLite, and application logs to `logs/` by default. The current processing workflow does not require a project-operated relay server.
+- **Credential storage:** the application uses `keyring` with an available operating-system credential store, or the `OUTLOOK_PDF_WATCHER_PASSWORD` environment variable. Do not commit passwords, tokens, or personal configuration files.
+- **IMAP access:** the mailbox is selected in read-only mode, and message content is fetched with `BODY.PEEK[]` to avoid setting the `\Seen` flag.
+- **POP3 access:** the client retrieves messages without issuing deletion commands. Read/unread behavior depends on the server; POP3 does not provide IMAP-style message flags.
+- **File writes:** attachments are written to a temporary file in the destination directory, flushed to disk, and moved into place with `os.replace`. This reduces partial-file exposure; it does not provide a transaction spanning both the filesystem and SQLite.
+- **Backups:** back up both the attachment directory and the SQLite database if you need to recover files and processing history after a device failure.
+- **Cloud-synced directories:** choosing an output directory inside OneDrive, iCloud Drive, or another synchronized folder may cause that service to upload files according to your settings.
 
-### Giới hạn kết nối cần biết
+### Known limitations
 
-Ứng dụng chưa tích hợp Gmail API, Microsoft Graph hoặc OAuth. Vì vậy, không thể hứa kết nối mọi tài khoản Gmail/Outlook chỉ bằng email và mật khẩu. Nhà cung cấp có thể yêu cầu mật khẩu ứng dụng, tắt IMAP/POP3 hoặc yêu cầu admin cấp phép.
+- **Authentication:** Gmail API, Microsoft Graph, and OAuth 2.0 are not implemented. A provider may require an app password, disable IMAP/POP3, or require administrator approval. The application does not override organizational access policies.
+- **Collision policy:** `suffix` is the recommended policy for a single application instance. The `skip` option currently resolves to the existing destination path and can overwrite that file; it does not reliably skip existing files. Do not run multiple instances against the same output directory if collision avoidance is required.
+- **POP3 searches:** POP3 does not support IMAP-style folders or server-side date searches. The current POP3 implementation returns all available message identifiers; the configured lookback window is not applied to POP3 retrieval.
+- **Startup mode:** IMAP `backfill` applies a rolling date-based search window. The current `latest` mode searches all available messages and relies on processing records to exclude those already handled; it does not restrict a fresh database to newly arriving messages.
+- **PDF checks:** header validation does not guarantee that a PDF is well-formed, safe, or free of malicious content.
 
-POP3 không cung cấp cùng khả năng lọc theo thư mục/ngày như IMAP. Quét bù theo ngày hiện chỉ được áp dụng ở phía IMAP. Ứng dụng không thay đổi hoặc vượt qua chính sách truy cập của tổ chức.
+## Roadmap
 
-## Hướng phát triển
+The following items are planned directions and are **not included in the current release**:
 
-Các mục dưới đây là định hướng, **chưa có trong bản phát hành này**:
+- Gmail API integration with OAuth 2.0 authorization.
+- Microsoft Graph integration with delegated mailbox permissions.
+- Browser-based sign-in, minimum necessary access scopes, and secure token storage.
+- Multiple-account management and local email/PDF import.
+- Improved macOS/Linux integration and application packaging.
 
-- Đăng nhập Google bằng Gmail API + OAuth và Microsoft bằng Graph + OAuth.
-- Chỉ xin quyền đọc cần thiết; lưu token trong kho bảo mật của hệ điều hành.
-- Quản lý nhiều tài khoản và bổ sung nhập email/PDF từ máy.
-- Cải thiện trải nghiệm macOS/Linux và quy trình đóng gói ứng dụng.
-
-## Phát triển và kiểm thử
+## Development and testing
 
 ```bash
 python -m pytest
 ```
 
-Mã nguồn nằm trong `src/outlook_pdf_watcher/`. Bộ kiểm thử bao phủ cấu hình, lọc file, lưu trữ, theo dõi trạng thái, scanner và một số thành phần giao diện. Test dùng dữ liệu giả lập, không thay thế việc kiểm tra kết nối hộp thư thực tế.
+Source code lives in `src/outlook_pdf_watcher/`. The test suite covers configuration validation, attachment filtering, file storage, persistence, scan coordination, and selected UI components. Tests use synthetic data and mocks; they do not establish compatibility with a live mail server.
 
-Khi báo lỗi qua [GitHub Issues](https://github.com/pkhaneff/Mailer/issues), vui lòng cung cấp hệ điều hành, phiên bản Python, bước tái hiện và log đã che thông tin cá nhân. Không đính kèm cấu hình thật, mật khẩu, token hoặc tài liệu khách hàng.
+When opening a [GitHub issue](https://github.com/pkhaneff/Mailer/issues), include your operating system, Python version, reproduction steps, and redacted logs. Do not attach real account configurations, credentials, tokens, or customer documents.
 
 ## License
 
-Phát hành theo [MIT License](LICENSE). Đây là license cho mã nguồn; không thay thế điều khoản của nhà cung cấp email hay chính sách dữ liệu của tổ chức.
+Released under the [MIT License](LICENSE). The license covers the source code; use of email services remains subject to provider terms and organizational data policies.

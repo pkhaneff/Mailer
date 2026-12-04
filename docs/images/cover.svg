@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="580" viewBox="0 0 1440 580" role="img" aria-labelledby="title desc">
   <title id="title">MailLingerK</title>
-  <desc id="desc">Tự động lấy PDF từ email và lưu theo khách hàng trên máy của bạn. Minh họa tài liệu và thư mục, không phải ảnh chụp giao diện.</desc>
+  <desc id="desc">Extract PDF email attachments and organize them by customer on your computer. Document and folder illustration, not a UI screenshot.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101c32"/><stop offset="1" stop-color="#111722"/></linearGradient>
     <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fcf5e8"/><stop offset="1" stop-color="#e8deca"/></linearGradient>
@@ -13,13 +13,13 @@
   <path d="M64 68h28m-28 0v28" stroke="#d9ad77" stroke-width="3" fill="none"/>
   <text x="112" y="83" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#d9ad77">LOCAL DESKTOP / PDF ORGANIZER</text>
   <text x="64" y="207" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="700" letter-spacing="-3" fill="#f9f4e9">MailLingerK</text>
-  <text x="68" y="276" font-family="Arial,Helvetica,sans-serif" font-size="34" fill="#f9f4e9">Từ hộp thư đến thư mục.</text>
-  <text x="68" y="327" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#aeb9cb">PDF được sắp xếp ngay trên máy bạn.</text>
+  <text x="68" y="276" font-family="Arial,Helvetica,sans-serif" font-size="34" fill="#f9f4e9">From inbox to folders.</text>
+  <text x="68" y="327" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#aeb9cb">PDF attachments, organized on your computer.</text>
   <path d="M68 382h536" stroke="#aeb9cb" stroke-opacity=".22"/>
   <g font-family="Arial,Helvetica,sans-serif" font-size="16">
-    <text x="68" y="424" fill="#d9ad77">01</text><text x="100" y="424" fill="#d6deea">Lọc người gửi</text>
-    <text x="261" y="424" fill="#d9ad77">02</text><text x="293" y="424" fill="#d6deea">Lấy PDF</text>
-    <text x="420" y="424" fill="#d9ad77">03</text><text x="452" y="424" fill="#d6deea">Lưu local</text>
+    <text x="68" y="424" fill="#d9ad77">01</text><text x="100" y="424" fill="#d6deea">Match senders</text>
+    <text x="261" y="424" fill="#d9ad77">02</text><text x="293" y="424" fill="#d6deea">Extract PDFs</text>
+    <text x="420" y="424" fill="#d9ad77">03</text><text x="452" y="424" fill="#d6deea">Save locally</text>
   </g>
   <text x="68" y="522" font-family="Arial,Helvetica,sans-serif" font-size="13" letter-spacing="2" fill="#7f90aa">IMAP / POP3</text>
   <text x="1220" y="522" font-family="Arial,Helvetica,sans-serif" font-size="13" letter-spacing="2" fill="#7f90aa">SOURCE 0.1.0</text>
@@ -38,7 +38,7 @@
     <path d="M3 232A15 15 0 0 1 18 217H109L137 241H360A15 15 0 0 1 375 256V368A18 18 0 0 1 357 386H21A18 18 0 0 1 3 368Z" fill="#ba7e43"/>
     <path d="M-5 267A14 14 0 0 1 9 252H370A14 14 0 0 1 384 267L366 373A16 16 0 0 1 350 386H26A16 16 0 0 1 10 373Z" fill="url(#folder)"/>
     <rect x="41" y="285" width="173" height="60" rx="6" fill="#fff8eb" fill-opacity=".92"/>
-    <text x="56" y="309" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" fill="#60492e">KHÁCH HÀNG A</text>
+    <text x="56" y="309" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" fill="#60492e">CUSTOMER A</text>
     <text x="56" y="331" font-family="Arial,Helvetica,sans-serif" font-size="13" fill="#8b6c46">04 / 12 / 2026</text>
   </g>
 </svg>
