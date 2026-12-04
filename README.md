@@ -1,172 +1,168 @@
-# Outlook PDF Watcher 📨📑
+<p align="center">
+  <img src="docs/images/cover.svg" alt="MailLingerK — Từ hộp thư đến thư mục, PDF được sắp xếp ngay trên máy bạn" width="100%">
+</p>
 
-Ứng dụng tự động theo dõi hộp thư Outlook qua giao thức IMAP, phát hiện email từ các khách hàng đã cấu hình, trích xuất tệp PDF đính kèm hợp lệ, lưu vào thư mục khách hàng theo ngày nhận (chuẩn hóa múi giờ `Asia/Ho_Chi_Minh`), ghi nhật ký trạng thái vào SQLite và phát thông báo Windows Toast.
+<p align="center">
+  <strong>Tự động lấy PDF từ email. Phân loại theo khách hàng. Lưu trên máy của bạn.</strong>
+</p>
 
-Được phát triển tuân thủ nghiêm ngặt theo tài liệu kỹ thuật [thiet-ke-outlook-pdf-watcher.md](./thiet-ke-outlook-pdf-watcher.md) cùng toàn bộ bộ quy chuẩn phát triển phần mềm trong repository (`clean-code.md`, `naming-conventions.md`, `project-structure.md`, `database.md`, `error-handling.md`, `security.md`, `monitoring.md`, `testing.md`).
+<p align="center">
+  <a href="#bắt-đầu">Bắt đầu</a> ·
+  <a href="#những-gì-ứng-dụng-làm-được">Tính năng</a> ·
+  <a href="#dữ-liệu-và-quyền-truy-cập">Dữ liệu &amp; quyền truy cập</a> ·
+  <a href="https://github.com/pkhaneff/Mailer/releases">Releases</a> ·
+  <a href="LICENSE">MIT License</a>
+</p>
 
----
+## Bớt tải file. Bớt sắp xếp thủ công.
 
-## 🌟 Tính năng nổi bật
+MailLingerK theo dõi hộp thư, tìm email từ những người gửi bạn chọn và lưu PDF đính kèm vào đúng thư mục khách hàng, theo ngày nhận. Phù hợp với công việc xử lý hóa đơn, báo giá và chứng từ lặp lại mỗi ngày.
 
-1. **Kết nối IMAP bảo mật & Không xâm lấn:**
-   - Hỗ trợ SSL/TLS (cổng 993 mặc định).
-   - Truy vấn nội dung qua lệnh `BODY.PEEK[]` để **tuyệt đối không làm thay đổi trạng thái đọc (`\Seen`)** của email trên máy chủ hoặc Outlook Web.
-   - Quản lý `UIDVALIDITY` để phân biệt khi máy chủ email đánh lại số UID.
+Ứng dụng chạy trên máy người dùng, kết nối trực tiếp đến máy chủ email và lưu file cùng lịch sử xử lý tại máy. Không cần triển khai backend hay database server riêng.
 
-2. **Bảo mật thông tin đăng nhập (Windows Credential Manager):**
-   - **Tuyệt đối không lưu mật khẩu** trong mã nguồn hoặc file YAML `config.yaml`.
-   - Lưu trữ và truy xuất mật khẩu an toàn qua Windows Credential Manager (thông qua thư viện `keyring`) hoặc biến môi trường `OUTLOOK_PDF_WATCHER_PASSWORD`.
+> **Trạng thái:** bản source `0.1.0` hỗ trợ IMAP/POP3 bằng tài khoản và mật khẩu. Đăng nhập Google/Microsoft qua OAuth chưa được triển khai. Việc kết nối phụ thuộc vào phương thức đăng nhập và chính sách của nhà cung cấp email.
 
-3. **Xác minh PDF & Chống tấn công Path Traversal:**
-   - Kiểm tra chữ ký Magic Bytes bắt buộc `%PDF-`.
-   - Từ chối payload rỗng hoặc tệp giả mạo đổi đuôi `.pdf`.
-   - Khử độc tên file (Sanitize filename), loại bỏ các ký tự đặc biệt của Windows và chặn các đường dẫn tấn công điều hướng (`../`, `..\`).
+## Những gì ứng dụng làm được
 
-4. **Lưu trữ tệp nguyên tử (Atomic File Storage):**
-   - Ghi dữ liệu vào tệp tạm thời `.tmp` trong cùng thư mục đích, thực hiện `flush()` và `os.fsync()`, sau đó đổi tên nguyên tử (`os.replace`).
-   - Cấu trúc thư mục: `<root>/<customer_folder>/<ddMMyyyy>/<filename>.pdf`.
-   - Tự động thêm hậu tố `_2`, `_3` khi trùng tên file để không ghi đè dữ liệu cũ.
+| Nhu cầu | Cách MailLingerK xử lý |
+| --- | --- |
+| Chỉ nhận tài liệu từ đúng khách hàng | Ánh xạ địa chỉ người gửi vào từng khách hàng; hỗ trợ nhiều địa chỉ cho một khách hàng. |
+| Tìm lại PDF nhanh hơn | Lưu theo thư mục khách hàng và ngày nhận, với định dạng ngày và múi giờ tùy chọn. |
+| Giảm việc tải lặp | SQLite ghi nhận email đã xử lý; giao diện hiển thị lịch sử file và thống kê. |
+| Giữ file cũ khi trùng tên | Chọn thêm hậu tố `_2`, `_3` hoặc bỏ qua file trùng tên. |
+| Loại file không đúng định dạng | Kiểm tra phần đầu `%PDF-` và làm sạch tên file trước khi lưu. Đây không phải chức năng quét mã độc. |
+| Tự động theo dõi | Quét một lần, giám sát theo chu kỳ hoặc quét bù một khoảng ngày với IMAP. |
+| Theo dõi quá trình xử lý | Giao diện desktop, nhật ký hoạt động và thông báo trên Windows. |
 
-5. **Theo dõi trạng thái & Chống xử lý trùng lặp (Idempotent SQLite):**
-   - Lưu trạng thái vào SQLite với chế độ `WAL (Write-Ahead Logging)` và `Foreign Keys`.
-   - Bảng `processed_messages` lưu trạng thái email (`saved`, `no_pdf`, `skipped_sender`, `error`).
-   - Bảng `saved_attachments` lưu dấu vết SHA-256, kích thước và đường dẫn tệp.
-   - Tránh quét hoặc tải lặp lại các email đã hoàn tất.
+### Giao diện desktop
 
-6. **Thông báo Desktop Toast:**
-   - Phát Windows Toast Notification khi lưu file thành công hoặc khi xảy ra lỗi nghiêm trọng.
-   - Hỗ trợ fallback đa tầng (win10toast -> PowerShell Balloon -> System Log) giúp ứng dụng chạy ổn định trên mọi môi trường.
+![Giao diện dashboard với khách hàng và email giả lập](docs/images/dashboard.png)
 
----
+*Ảnh chụp từ mã nguồn của bản phát hành, sử dụng dữ liệu giả lập. Tên package và một số nhãn trong giao diện vẫn là Outlook PDF Watcher.*
 
-## 📁 Cấu trúc thư mục dự án
+### Thư mục có cấu trúc rõ ràng
 
 ```text
-Mailer/
-├── src/
-│   └── outlook_pdf_watcher/
-│       ├── __init__.py            # Khởi tạo package
-│       ├── __main__.py            # CLI entry point (run, scan-once, check-config, ...)
-│       ├── config.py              # Đọc, parse và validate cấu hình nghiêm ngặt
-│       ├── exceptions.py          # Cây ngoại lệ AppError có mã lỗi machine-readable
-│       ├── logging_config.py      # Cấu hình log xoay vòng (RotatingFileHandler)
-│       ├── mail/
-│       │   ├── __init__.py
-│       │   ├── base.py            # Interface trừu tượng MailClient
-│       │   └── imap_client.py     # Triển khai IMAP với imapclient & BODY.PEEK[]
-│       ├── persistence/
-│       │   ├── __init__.py
-│       │   ├── database.py        # Quản lý kết nối SQLite, DDL và WAL mode
-│       │   └── repositories.py    # Repository xử lý truy vấn và giao dịch atomic
-│       └── services/
-│           ├── __init__.py
-│           ├── attachment_filter.py # Kiểm tra MIME, Magic Bytes %PDF- và sanitize
-│           ├── email_scanner.py   # Bộ điều phối trung tâm (Coordinator)
-│           ├── file_storage.py    # Quản lý đường dẫn, ngày nhận và ghi file an toàn
-│           ├── notification.py    # Dịch vụ thông báo desktop Windows Toast
-│           ├── retry_policy.py    # Exponential backoff có jitter cho lỗi mạng
-│           └── sender_matcher.py  # Chuẩn hóa địa chỉ và ánh xạ khách hàng
-├── tests/
-│   ├── conftest.py                # Fixtures dùng chung cho pytest
-│   ├── test_attachment_filter.py  # Kiểm thử trích xuất & xác minh PDF
-│   ├── test_config.py             # Kiểm thử validation cấu hình & chống trùng sender
-│   ├── test_database.py           # Kiểm thử SQLite, foreign keys và deduplication
-│   ├── test_email_scanner.py      # Kiểm thử toàn diện luồng scanner với MockMailClient
-│   ├── test_file_storage.py       # Kiểm thử ghi file nguyên tử, timezone, suffix
-│   └── test_sender_matcher.py     # Kiểm thử chuẩn hóa địa chỉ email và matching
-├── scripts/
-│   └── setup_credentials.py       # Công cụ lưu mật khẩu vào Windows Credential Manager
-├── config.example.yaml            # File mẫu cấu hình
-├── requirements.txt               # Danh sách dependencies
-├── pyproject.toml                 # Cấu hình package & pytest
-└── README.md
+CustomerPDF/
+├── Khach_hang_A/
+│   └── 04122026/
+│       ├── hoa_don.pdf
+│       └── hoa_don_2.pdf
+└── Khach_hang_B/
+    └── 04122026/
+        └── bao_gia.pdf
 ```
 
----
+Ngày thư mục được tính từ ngày nhận email theo múi giờ cấu hình. Mẫu trên sử dụng định dạng `ddMMyyyy` và chính sách thêm hậu tố khi trùng tên.
 
-## 🚀 Hướng dẫn cài đặt & Khởi chạy
+## Bắt đầu
 
-### 1. Cài đặt môi trường ảo Python
+### 1. Chuẩn bị môi trường
+
+Cần **Python 3.10 trở lên**, kết nối mạng đến máy chủ email và thư mục lưu PDF có quyền ghi. Giao diện dùng PyQt6; SQLite đi kèm Python.
 
 ```bash
-# Tạo môi trường ảo (khuyến nghị Python 3.10+)
-python -m venv .venv
-
-# Kích hoạt trên Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# Cài đặt các thư viện cần thiết
-pip install -r requirements.txt
+git clone https://github.com/pkhaneff/Mailer.git
+cd Mailer
 ```
 
-### 2. Thiết lập mật khẩu an toàn (Windows Credential Manager)
+**Windows — PowerShell**
 
-Chạy script cấu hình mật khẩu để lưu mật khẩu hộp thư vào Windows Credential Manager:
+```powershell
+py -3 -m venv mailer
+.\mailer\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
+python3 -m venv mailer
+source mailer/bin/activate
+```
+
+Kiểm tra `python --version` là 3.10 trở lên, sau đó cài thư viện và package:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+### 2. Tạo cấu hình cá nhân
+
+Sao chép [config.example.yaml](config.example.yaml) thành `config.yaml`:
+
+```bash
+python -c "from pathlib import Path; p = Path('config.yaml'); p.exists() or p.write_bytes(Path('config.example.yaml').read_bytes())"
+```
+
+Điền các trường sau bằng thông tin của bạn:
+
+| Nhóm | Thiết lập |
+| --- | --- |
+| `email` | Giao thức `imap` hoặc `pop3`, host, port, SSL và username. IMAP SSL thường dùng cổng 993; POP3 SSL thường dùng 995. |
+| `storage` | Thư mục lưu PDF, định dạng ngày, múi giờ và cách xử lý trùng tên. Có thể dùng `./CustomerPDF` cho đường dẫn local. |
+| `customers` | Mã khách hàng, tên thư mục và danh sách email người gửi cần theo dõi. |
+| `monitor` | Chu kỳ quét, chế độ khởi động, số ngày quét bù và thông báo. |
+
+Không đặt mật khẩu trong YAML. Nhập và lưu mật khẩu qua tab cấu hình Mail hoặc dùng công cụ:
 
 ```bash
 python scripts/setup_credentials.py
 ```
-*Chọn `1` để nhập username và mật khẩu IMAP. Mật khẩu được mã hóa an toàn bởi Windows.*
 
-### 3. Cấu hình ứng dụng
-
-Sao chép file mẫu:
-```bash
-cp config.example.yaml config.yaml
-```
-
-Mở `config.yaml` và chỉnh sửa các tham số thực tế:
-- `email.host`: Địa chỉ máy chủ IMAP (do IT cung cấp).
-- `email.username`: Tài khoản email công ty.
-- `storage.root`: Đường dẫn thư mục bạn muốn lưu PDF (ví dụ `D:/CustomerPDF`).
-- `customers`: Khai báo danh sách thư mục khách hàng và các email tương ứng.
-
-### 4. Kiểm tra cấu hình & Kết nối
-
-Trước khi cho chạy nền, kiểm tra tính hợp lệ của cấu hình và thông tin kết nối:
+### 3. Mở ứng dụng
 
 ```bash
-# Kiểm tra cấu hình YAML và mật khẩu đã lưu
-python -m outlook_pdf_watcher check-config
-
-# Thử kết nối đến máy chủ IMAP
-python -m outlook_pdf_watcher test-connection
-
-# Chạy thử nghiệm ở chế độ Dry-run (không ghi file, không ghi DB)
-python -m outlook_pdf_watcher dry-run
+python -m outlook_pdf_watcher ui
 ```
 
-### 5. Chạy ứng dụng
+Kiểm tra cấu hình Mail và thư mục lưu, thêm khách hàng rồi lưu cấu hình. Dùng chức năng kiểm tra kết nối trước khi bắt đầu giám sát.
+
+**Nền tảng:** các tiện ích mở file/thư mục và thông báo desktop của bản này chủ yếu dành cho Windows. macOS/Linux có thể chạy từ source; mức hỗ trợ tích hợp desktop còn hạn chế. Release `v0.1.0` cung cấp source code, chưa kèm binary Windows/macOS đã được kiểm chứng.
+
+### Chạy bằng terminal
+
+| Lệnh | Mục đích |
+| --- | --- |
+| `python -m outlook_pdf_watcher check-config` | Kiểm tra cấu hình và khả năng tìm thấy mật khẩu. |
+| `python -m outlook_pdf_watcher test-connection` | Kiểm tra đăng nhập và truy cập hộp thư. |
+| `python -m outlook_pdf_watcher dry-run` | Thử luồng quét mà không lưu PDF hoặc cập nhật trạng thái xử lý. |
+| `python -m outlook_pdf_watcher scan-once` | Quét một vòng rồi thoát. |
+| `python -m outlook_pdf_watcher run` | Giám sát định kỳ; dừng bằng `Ctrl+C`. |
+
+## Dữ liệu và quyền truy cập
+
+- **Lưu local:** PDF ở thư mục bạn chọn; lịch sử xử lý ở SQLite; nhật ký ở thư mục `logs/`. Luồng xử lý hiện tại không cần server trung gian của dự án.
+- **Thông tin đăng nhập:** dùng `keyring` và kho bảo mật của hệ điều hành nếu khả dụng, hoặc biến môi trường `OUTLOOK_PDF_WATCHER_PASSWORD`. Không đưa mật khẩu, token hay cấu hình cá nhân vào repository.
+- **Giữ email trên máy chủ:** IMAP tải nội dung bằng `BODY.PEEK[]` để không chủ động đánh dấu thư đã đọc; POP3 không gửi lệnh xóa thư. Hành vi trạng thái của POP3 còn phụ thuộc máy chủ.
+- **Ghi file:** dùng file tạm rồi đổi tên; không ghi đè file cùng tên theo hai chính sách được hỗ trợ. Hãy sao lưu thư mục PDF và database nếu cần khôi phục sau sự cố thiết bị.
+- **Thư mục đồng bộ:** nếu chọn thư mục nằm trong OneDrive, iCloud hoặc dịch vụ tương tự, dữ liệu có thể được dịch vụ đó đồng bộ theo thiết lập của bạn.
+
+### Giới hạn kết nối cần biết
+
+Ứng dụng chưa tích hợp Gmail API, Microsoft Graph hoặc OAuth. Vì vậy, không thể hứa kết nối mọi tài khoản Gmail/Outlook chỉ bằng email và mật khẩu. Nhà cung cấp có thể yêu cầu mật khẩu ứng dụng, tắt IMAP/POP3 hoặc yêu cầu admin cấp phép.
+
+POP3 không cung cấp cùng khả năng lọc theo thư mục/ngày như IMAP. Quét bù theo ngày hiện chỉ được áp dụng ở phía IMAP. Ứng dụng không thay đổi hoặc vượt qua chính sách truy cập của tổ chức.
+
+## Hướng phát triển
+
+Các mục dưới đây là định hướng, **chưa có trong bản phát hành này**:
+
+- Đăng nhập Google bằng Gmail API + OAuth và Microsoft bằng Graph + OAuth.
+- Chỉ xin quyền đọc cần thiết; lưu token trong kho bảo mật của hệ điều hành.
+- Quản lý nhiều tài khoản và bổ sung nhập email/PDF từ máy.
+- Cải thiện trải nghiệm macOS/Linux và quy trình đóng gói ứng dụng.
+
+## Phát triển và kiểm thử
 
 ```bash
-# Chạy một vòng quét duy nhất rồi thoát
-python -m outlook_pdf_watcher scan-once
-
-# Chạy giám sát liên tục (Polling theo chu kỳ cấu hình, mặc định 30 giây)
-python -m outlook_pdf_watcher run
-```
-*Nhấn `Ctrl + C` để dừng chương trình an toàn bất kỳ lúc nào.*
-
----
-
-## 🧪 Chạy Kiểm thử Tự động (Tests)
-
-Toàn bộ các tầng dịch vụ đều đi kèm bộ kiểm thử tự động đạt độ phủ cao với `pytest`:
-
-```bash
-pytest -v
+python -m pytest
 ```
 
-Hoặc đo độ phủ mã nguồn (Coverage):
-```bash
-pytest --cov=outlook_pdf_watcher tests/
-```
+Mã nguồn nằm trong `src/outlook_pdf_watcher/`. Bộ kiểm thử bao phủ cấu hình, lọc file, lưu trữ, theo dõi trạng thái, scanner và một số thành phần giao diện. Test dùng dữ liệu giả lập, không thay thế việc kiểm tra kết nối hộp thư thực tế.
 
----
+Khi báo lỗi qua [GitHub Issues](https://github.com/pkhaneff/Mailer/issues), vui lòng cung cấp hệ điều hành, phiên bản Python, bước tái hiện và log đã che thông tin cá nhân. Không đính kèm cấu hình thật, mật khẩu, token hoặc tài liệu khách hàng.
 
-## 🛡️ Tuân thủ Quy chuẩn Dự án
+## License
 
-- **Clean Code & SRP:** Mỗi hàm thực hiện một trách nhiệm duy nhất, chiều dài hàm dưới 30 dòng, tên biến và hàm tường minh.
-- **Error Handling:** Phân định rõ lỗi có thể thử lại (`MailConnectionError`) với chính sách Exponential Backoff + Jitter, và lỗi nghiêm trọng cần người dùng can thiệp (`AuthenticationError`, `ConfigError`).
-- **Database Best Practices:** Luôn dùng Parameterized Queries, ràng buộc Unique Constraint, index tìm kiếm và chế độ WAL.
-- **Logging có cấu trúc:** Xoay vòng file log tự động (`maxBytes=5MB`, lưu 5 backups), không bao giờ ghi mật khẩu vào log.
+Phát hành theo [MIT License](LICENSE). Đây là license cho mã nguồn; không thay thế điều khoản của nhà cung cấp email hay chính sách dữ liệu của tổ chức.
